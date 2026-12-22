@@ -101,10 +101,14 @@ function pinLayerSpec(id, source, image, filter) {
 /** An SVG drawn at the screen's pixel density, ready for map.addImage. */
 function rasterize(svg, ratio) {
   return new Promise((resolve, reject) => {
-    const image = new Image(Math.round(pinWidth * ratio), Math.round(pinHeight * ratio));
+    const w = Math.round(pinWidth * ratio);
+    const h = Math.round(pinHeight * ratio);
+    // The SVG needs an intrinsic size or browsers draw it at 300x150.
+    const sized = svg.replace('<svg ', `<svg width="${w}" height="${h}" `);
+    const image = new Image(w, h);
     image.onload = () => resolve(image);
     image.onerror = reject;
-    image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+    image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(sized)}`;
   });
 }
 
